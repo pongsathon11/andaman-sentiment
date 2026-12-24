@@ -96,7 +96,7 @@ footer .fnote{font-size:12px;color:#5a6e82;margin-top:10px}
   <div class="about-main">
     <span class="tag">📊 Data Analytics Portfolio</span>
     <p>โปรเจคนี้วิเคราะห์ <b>ความรู้สึก (Sentiment)</b> ของนักท่องเที่ยวจากรีวิว Google จำนวน <b>9,091 รีวิว</b> ครอบคลุม 20 สถานที่ท่องเที่ยวทางทะเลฝั่งอันดามัน เพื่อค้นหาว่าอะไรคือ "จุดขาย" และ "จุดที่ต้องปรับปรุง" ของแหล่งท่องเที่ยวแต่ละแห่ง</p>
-    <p class="method">⚙️ <b>วิธีการ:</b> เก็บข้อมูลจาก Google Reviews → ทำความสะอาดข้อความ → ตัดคำด้วย PyThaiNLP → จำแนก sentiment ด้วย Thai lexicon เฉพาะโดเมนท่องเที่ยว พร้อม <b>negation handling</b> (จับบริบทคำว่า "ไม่") → วิเคราะห์รายสถานที่ จังหวัด ช่วงเวลา และหัวข้อ (aspect)</p>
+    <p class="method">⚙️ <b>วิธีการ:</b> เก็บข้อมูลจาก Google Reviews → ทำความสะอาดข้อความ → ตัดคำด้วย PyThaiNLP → จำแนก sentiment ด้วย Thai lexicon เฉพาะโดเมนท่องเที่ยว พร้อม <b>negation handling</b> (จับบริบทคำว่า "ไม่") → วิเคราะห์รายสถานที่ จังหวัด และหัวข้อ (aspect)</p>
   </div>
   <div class="about-side">
     <div class="skill">Python</div><div class="skill">PyThaiNLP</div><div class="skill">NLP</div>
@@ -127,12 +127,6 @@ footer .fnote{font-size:12px;color:#5a6e82;margin-top:10px}
     <div class="insight" id="provInsight"></div>
   </div>
   <div class="card c6">
-    <h3>แนวโน้มตามเวลา</h3><div class="sub">% เชิงบวก และจำนวนรีวิวรายเดือน</div>
-    <div class="chartbox"><canvas id="trend"></canvas></div>
-    <div class="insight" id="trendInsight"></div>
-  </div>
-
-  <div class="card c6">
     <h3>วิเคราะห์ตามหัวข้อ (Aspect)</h3><div class="sub">เรื่องที่ถูกพูดถึง + ความรู้สึกต่อแต่ละด้าน</div>
     <div class="chartbox tall"><canvas id="aspect"></canvas></div>
     <div class="insight" id="aspectInsight"></div>
@@ -154,12 +148,7 @@ footer .fnote{font-size:12px;color:#5a6e82;margin-top:10px}
     <div class="insight" id="wordInsight"></div>
   </div>
 
-  <div class="card c6">
-    <h3>ไทย vs ต่างชาติ</h3><div class="sub">เปรียบเทียบ sentiment ตามภาษาต้นฉบับของรีวิว</div>
-    <div class="chartbox"><canvas id="lang"></canvas></div>
-    <div class="insight" id="langInsight"></div>
-  </div>
-  <div class="card c6">
+  <div class="card c12">
     <h3>ความสัมพันธ์ (Correlation)</h3><div class="sub">ตัวเลขเชิงสถิติที่น่าสนใจ</div>
     <div class="chartbox"><canvas id="corr"></canvas></div>
     <div class="insight" id="corrInsight"></div>
@@ -258,14 +247,6 @@ function staticCharts(){
     {scales:{x:{grid:{display:false}},y:{grid:{color:C.grid},stacked:true}},plugins:{legend:{position:'top'}}});
   const top=pv[0],bot=pv[pv.length-1];
   document.getElementById('provInsight').innerHTML=`<b>${top.province}</b> มีสัดส่วนรีวิวบวกสูงสุด (${top.pos_pct}%) ขณะที่ <b>${bot.province}</b> ต่ำสุด (${bot.pos_pct}%) — ส่วนใหญ่เป็นรีวิวกลาง/ไม่มีข้อความ`;
-  // Trend
-  const m=DATA.by_month;
-  draw('trend','line',{labels:m.map(x=>x.month),datasets:[
-    {label:'% เชิงบวก',data:m.map(x=>x.pos_pct),borderColor:C.pos,backgroundColor:'rgba(52,211,153,.1)',fill:true,yAxisID:'y',tension:.3},
-    {label:'จำนวนรีวิว',data:m.map(x=>x.n),borderColor:C.blue,yAxisID:'y1',tension:.3,borderDash:[5,4]}]},
-    {scales:{x:{grid:{display:false}},y:{position:'left',grid:{color:C.grid},min:40,max:90,title:{display:true,text:'% บวก'}},y1:{position:'right',grid:{display:false},title:{display:true,text:'จำนวน'}}}});
-  const hi=[...m].sort((a,b)=>b.pos_pct-a.pos_pct)[0];
-  document.getElementById('trendInsight').innerHTML=`% เชิงบวกค่อนข้างคงที่ตลอดปี (≈60-70%) เดือนที่บวกสูงสุดคือ <b>${hi.month}</b> (${hi.pos_pct}%)`;
   // Aspect
   const a=DATA.aspects;
   draw('aspect','bar',{labels:a.map(x=>x.aspect),datasets:[
@@ -275,14 +256,6 @@ function staticCharts(){
   const worst=[...a].sort((x,y)=>y.neg_pct-x.neg_pct)[0];
   const best=[...a].sort((x,y)=>y.pos_pct-x.pos_pct)[0];
   document.getElementById('aspectInsight').innerHTML=`จุดแข็งคือ <b>${best.aspect}</b> (บวก ${best.pos_pct}%) ส่วนจุดที่ควรปรับปรุงสุดคือ <b>${worst.aspect}</b> (ลบ ${worst.neg_pct}% สูงสุด)`;
-  // Lang
-  const lg=DATA.lang_sentiment;
-  draw('lang','bar',{labels:lg.map(x=>x.group),datasets:[
-    {label:'บวก%',data:lg.map(x=>x.pos_pct),backgroundColor:C.pos},
-    {label:'ลบ%',data:lg.map(x=>x.neg_pct),backgroundColor:C.neg}]},
-    {scales:{x:{grid:{display:false}},y:{grid:{color:C.grid},max:100}}});
-  const th=lg.find(x=>x.group==='ไทย'),fo=lg.find(x=>x.group.includes('ต่างชาติ'));
-  document.getElementById('langInsight').innerHTML=`รีวิว<b>ต่างชาติ</b>เป็นบวก ${fo.pos_pct}% สูงกว่ารีวิว<b>ไทย</b> (${th.pos_pct}%) — นักท่องเที่ยวต่างชาติมักให้ความเห็นเชิงบวกมากกว่า`;
   // Correlation bar
   const co=DATA.correlations;
   const cl={'sentiment ↔ ความยาวรีวิว':co.score_vs_len,'sentiment ↔ ยอด like':co.score_vs_like,'ความยาว ↔ ยอด like':co.like_vs_len,'%บวก ↔ Google rating':co.placePos_vs_googleRating};
